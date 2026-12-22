@@ -26,10 +26,12 @@ export function HotelsView({ serviceSlug }: { serviceSlug?: string }) {
   const resultsRef = useRef<HTMLDivElement>(null);
   const scrollOnReady = useRef(false);
   const requestedPage = Number.parseInt(searchParams.get("page") ?? "1", 10);
+  const querySearch = searchParams.get("query") ?? "";
+  const [searchInput, setSearchInput] = useState(querySearch);
   const currentPage =
     Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
   const { data, isLoading, isFetching, isPlaceholderData } =
-    useHotelsQuery(currentPage);
+    useHotelsQuery(currentPage, querySearch);
   const { data: service, isLoading: serviceLoading } = useServiceDetailQuery(
     serviceSlug ?? "",
   );
@@ -43,6 +45,27 @@ export function HotelsView({ serviceSlug }: { serviceSlug?: string }) {
   const [catalog, setCatalog] = useState<{ lastPage: number; total: number } | null>(
     null,
   );
+
+  useEffect(() => {
+    setSearchInput(querySearch);
+  }, [querySearch]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const normalized = searchInput.trim();
+      const nextSearch = normalized.length >= 3 ? normalized : "";
+      if (nextSearch === querySearch) return;
+
+      const params = new URLSearchParams(searchParams.toString());
+      if (nextSearch) params.set("query", nextSearch);
+      else params.delete("query");
+      params.delete("page");
+      const query = params.toString();
+      router.push(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    }, 350);
+
+    return () => clearTimeout(timer);
+  }, [searchInput, querySearch, pathname, router, searchParams]);
 
   const setPage = useCallback(
     (nextPage: number) => {
@@ -109,12 +132,13 @@ export function HotelsView({ serviceSlug }: { serviceSlug?: string }) {
   useEffect(() => {
     if (!data?.pagination.has_more || isPlaceholderData) return;
     const nextPage = currentPage + 1;
+    const normalizedSearch = querySearch.trim().length >= 3 ? querySearch.trim() : "";
     void queryClient.prefetchQuery({
-      queryKey: ["hotels", nextPage],
-      queryFn: () => fetchHotelsPage(nextPage),
+      queryKey: ["hotels", nextPage, normalizedSearch],
+      queryFn: () => fetchHotelsPage(nextPage, querySearch),
       staleTime: 1000 * 60 * 60,
     });
-  }, [data?.pagination.has_more, isPlaceholderData, currentPage, queryClient]);
+  }, [data?.pagination.has_more, isPlaceholderData, currentPage, queryClient, querySearch]);
 
   // Close drawer on resize to desktop
   useEffect(() => {
@@ -363,7 +387,13 @@ export function HotelsView({ serviceSlug }: { serviceSlug?: string }) {
             )}
 
             <div ref={resultsRef} className="min-w-0 flex-1 scroll-mt-24">
-              <HotelsToolbar summary={summary} sort={sort} onSort={setSort} />
+              <HotelsToolbar
+                summary={summary}
+                sort={sort}
+                onSort={setSort}
+                search={searchInput}
+                onSearchChange={setSearchInput}
+              />
               <div
                 className={`grid gap-4 tablet:grid-cols-1 desktop:grid-cols-1 ${
                   isPageLoading ? "opacity-60" : ""

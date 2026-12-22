@@ -14,9 +14,15 @@ import type {
 
 export const HOTELS_PER_PAGE = 20;
 
-export function hotelsApiPath(page: number) {
+export function hotelsApiPath(page: number, search = "") {
   const safePage = Number.isFinite(page) && page > 0 ? Math.floor(page) : 1;
-  return `/hotels?page=${safePage}&per_page=${HOTELS_PER_PAGE}`;
+  const params = new URLSearchParams({
+    page: String(safePage),
+    per_page: String(HOTELS_PER_PAGE),
+  });
+  const query = search.trim();
+  if (query.length >= 3) params.set("query", query);
+  return `/hotels?${params.toString()}`;
 }
 
 function normalizeRating(rating: number | null | undefined): number {

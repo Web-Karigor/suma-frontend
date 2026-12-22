@@ -218,7 +218,7 @@ export function Header() {
             "max-[767px]:gap-1.5 max-[767px]:p-1.5 max-[767px]:pl-2.5 max-[767px]:border max-[767px]:border-black/15 max-[767px]:bg-[#e4e7e6]/95",
           )}
         >
-          <div className="flex min-w-0 items-center gap-3 desktop:gap-[44px] desktop:max-[1365px]:gap-4">
+          <div className="flex min-w-0 items-center gap-3 desktop:gap-[44px] desktop:max-[1365px]:gap-4 min-[1365px]:max-[1432px]:!gap-4">
             <Logo compact={false} className="hidden shrink-0 wide:flex" />
             <Logo
               compact
@@ -232,7 +232,7 @@ export function Header() {
             />
 
             <nav
-              className="hidden min-w-0 items-center gap-3 desktop:flex desktop:max-[1365px]:gap-1.5 2xl:gap-6"
+              className="hidden min-w-0 items-center gap-3 desktop:flex desktop:max-[1365px]:gap-1.5 min-[1365px]:max-[1432px]:!gap-2 2xl:gap-6"
               aria-label="Primary"
             >
               {navLinks.map((link) => {
@@ -300,7 +300,7 @@ export function Header() {
 
             <form
               onSubmit={handleSearch}
-              className="relative w-[240px] shrink-0 self-center xl:w-[180px] desktop:max-[1365px]:w-[128px] wide:w-[200px] 2xl:w-[240px]"
+              className="relative w-[240px] shrink-0 self-center xl:w-[180px] desktop:max-[1365px]:w-[128px] min-[1365px]:max-[1432px]:max-w-[156px] wide:w-[200px] 2xl:w-[240px]"
             >
               <label className="relative block w-full">
                 <span className="sr-only">Search</span>

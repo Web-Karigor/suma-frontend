@@ -90,7 +90,6 @@ export function Footer() {
                 );
               })}
             </div>
-
           </div>
 
           {/* 2 — Services */}
@@ -153,7 +152,7 @@ export function Footer() {
         </div>
 
         {settings.footerImages.length > 0 ? (
-          <div className="mt-10 flex min-h-[150px] w-full flex-wrap items-center justify-center gap-x-10 gap-y-8 bg-white px-4 py-6 xl:mt-12 2xl:mt-14">
+          <div className="relative left-1/2 mt-10 flex min-h-[150px] w-screen -translate-x-1/2 flex-wrap items-center justify-center gap-x-10 gap-y-8 bg-white px-4 py-6 xl:mt-12 2xl:mt-14">
             {settings.footerImages.map((group, index) => (
               <div
                 key={`${group.title || "footer-images"}-${index}`}
