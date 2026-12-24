@@ -9,6 +9,7 @@ export type NewsArticle = {
   date: string;
   readTime: string;
   image: string;
+  banner: string;
   excerpt: string;
   content: string;
 };
@@ -34,6 +35,7 @@ function normalize(item: BlogApiItem): NewsArticle {
       : "",
     readTime: item.read_time ? `${item.read_time} min read` : "",
     image: resolveServiceImage(item.image ?? item.banner),
+    banner: resolveServiceImage(item.banner ?? item.image),
     excerpt,
     content: htmlBody,
   };

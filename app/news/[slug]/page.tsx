@@ -30,7 +30,7 @@ export default async function NewsDetailPage({ params }: Props) {
     <main className="min-h-screen bg-white pb-16 text-[#292929]">
       <section className="relative h-[420px] overflow-hidden tablet:h-[520px] desktop:h-[600px]">
         <CoverImage
-          src={article.image}
+          src={article.banner || article.image}
           alt={article.title}
           priority
           className="object-cover"
