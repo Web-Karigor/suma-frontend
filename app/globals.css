@@ -1309,3 +1309,9 @@
     font-size: 1.75rem;
   }
 }
+
+/* Keep the WhatsApp widget below the header menu and modals. */
+wati-growth-widget {
+  position: relative;
+  z-index: 40;
+}

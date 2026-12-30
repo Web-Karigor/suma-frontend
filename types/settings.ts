@@ -26,6 +26,9 @@ export type SettingsApiResponse = {
   meta_description: string;
   meta_keywords: string;
   meta_image: string;
+  meta_pixel_id?: string | null;
+  google_analytics_code?: string | null;
+  google_tag_manager_id?: string | null;
   success: boolean;
 };
 
@@ -66,4 +69,7 @@ export type SiteSettings = {
   metaDescription: string | null;
   metaKeywords: string | null;
   metaImage: string | null;
+  metaPixelId: string | null;
+  googleAnalyticsId: string | null;
+  googleTagManagerId: string | null;
 };

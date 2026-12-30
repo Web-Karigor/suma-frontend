@@ -33,6 +33,9 @@ export const FALLBACK_SETTINGS: SiteSettings = {
   metaDescription: null,
   metaKeywords: null,
   metaImage: null,
+  metaPixelId: null,
+  googleAnalyticsId: null,
+  googleTagManagerId: null,
 };
 
 function resolveMedia(url: string | null | undefined): string {
@@ -58,6 +61,14 @@ function resolveFavicon(url: string | null | undefined): string | null {
 
 function asText(value: string | null | undefined): string {
   return value?.trim() ?? "";
+}
+
+// Admins may paste either the bare ID or the whole snippet; keep only the ID.
+function extractId(
+  value: string | null | undefined,
+  pattern: RegExp,
+): string | null {
+  return String(value ?? "").match(pattern)?.[0] ?? null;
 }
 
 export function whatsappHref(value: string): string {
@@ -142,6 +153,15 @@ export function normalizeSettingsResponse(
     metaDescription: asText(response.meta_description) || null,
     metaKeywords: asText(response.meta_keywords) || null,
     metaImage: resolveMedia(response.meta_image) || null,
+    metaPixelId: extractId(response.meta_pixel_id, /\b\d{10,20}\b/),
+    googleAnalyticsId: extractId(
+      response.google_analytics_code,
+      /\b(?:G|GT|AW)-[A-Z0-9]+\b/,
+    ),
+    googleTagManagerId: extractId(
+      response.google_tag_manager_id,
+      /\bGTM-[A-Z0-9]+\b/,
+    ),
   };
 }
 

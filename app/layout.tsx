@@ -1,8 +1,11 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
+import { Analytics } from "@/components/global/Analytics";
 import { Header } from "@/components/global/Header";
 import { Footer } from "@/components/global/Footer";
 import { BackToTop } from "@/components/global/BackToTop";
+import { WhatsAppButton } from "@/components/global/WhatsAppButton";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import { fetchSettings } from "@/helpers/settings";
 import "./globals.css";
@@ -67,7 +70,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <div className="flex-1">{children}</div>
           <Footer />
           <BackToTop />
+          <WhatsAppButton />
         </QueryProvider>
+        <Suspense fallback={null}>
+          <Analytics />
+        </Suspense>
       </body>
     </html>
   );
