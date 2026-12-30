@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
-import { CalendarIcon, RefreshCw } from "lucide-react";
+import { useRef, useState } from "react";
+import { CalendarIcon } from "lucide-react";
 import { format } from "date-fns";
 
 import { ArrowUpRightIcon } from "@/components/icons";
@@ -29,34 +29,10 @@ import { useSettingsQuery } from "@/hooks/queries/useSettingsQuery";
 import { FALLBACK_SETTINGS } from "@/helpers/settings";
 import { apiFetch } from "@/lib/apiFetch";
 
+import { CaptchaField, type CaptchaHandle } from "./CaptchaField";
+
 const TRAVELER_MIN = 1;
 const TRAVELER_MAX = 50;
-
-const CAPTCHA_LENGTH = 4;
-const CAPTCHA_UPPER = "ABCDEFGHJKLMNPQRSTUVWXYZ";
-const CAPTCHA_LOWER = "abcdefghijkmnopqrstuvwxyz";
-const CAPTCHA_DIGITS = "23456789";
-
-function pickChar(chars: string) {
-  return chars[Math.floor(Math.random() * chars.length)];
-}
-
-function createCaptcha() {
-  const mixed = CAPTCHA_UPPER + CAPTCHA_LOWER + CAPTCHA_DIGITS;
-  const chars = [
-    pickChar(CAPTCHA_UPPER),
-    pickChar(CAPTCHA_LOWER),
-    pickChar(CAPTCHA_DIGITS),
-    pickChar(mixed),
-  ];
-
-  for (let index = chars.length - 1; index > 0; index -= 1) {
-    const swapIndex = Math.floor(Math.random() * (index + 1));
-    [chars[index], chars[swapIndex]] = [chars[swapIndex], chars[index]];
-  }
-
-  return chars.join("");
-}
 
 function travelersErrorMessage(value: string) {
   if (!value) return "";
@@ -113,14 +89,7 @@ export function ContactForm() {
   const [date, setDate] = useState<Date>();
   const [travelers, setTravelers] = useState("");
   const [travelersError, setTravelersError] = useState("");
-  const captchaId = useId();
-  const [captcha, setCaptcha] = useState("");
-  const [captchaAnswer, setCaptchaAnswer] = useState("");
-  const [captchaError, setCaptchaError] = useState("");
-
-  useEffect(() => {
-    setCaptcha(createCaptcha());
-  }, []);
+  const captchaRef = useRef<CaptchaHandle>(null);
 
   const { data: settings = FALLBACK_SETTINGS } = useSettingsQuery();
 
@@ -136,11 +105,7 @@ export function ContactForm() {
         const value = (name: string) => String(formData.get(name) ?? "").trim();
         const nextTravelersError = travelersErrorMessage(travelers);
 
-        if (!captcha || captchaAnswer !== captcha) {
-          setCaptchaError("Please enter the code shown in the box.");
-          return;
-        }
-        setCaptchaError("");
+        if (!captchaRef.current?.validate()) return;
 
         if (nextTravelersError) {
           setTravelersError(nextTravelersError);
@@ -168,8 +133,7 @@ export function ContactForm() {
           setDate(undefined);
           setTravelers("");
           setTravelersError("");
-          setCaptchaAnswer("");
-          setCaptcha(createCaptcha());
+          captchaRef.current?.reset();
           setToast({
             type: "success",
             message: "Message sent successfully!",
@@ -214,7 +178,7 @@ export function ContactForm() {
         <div className="flex flex-col gap-2">
           <FieldLabel optional>Select Services</FieldLabel>
           <Select
-            value={packageName || undefined}
+            value={packageName || null}
             onValueChange={(value) => setPackageName(value ?? "")}
           >
             <SelectTrigger
@@ -275,80 +239,7 @@ export function ContactForm() {
         />
       </label>
 
-      <div className="mt-4 flex flex-col gap-2">
-        <label
-          htmlFor={captchaId}
-          className="text-sm font-medium text-neutral-800"
-        >
-          Quick verification
-        </label>
-        <div className="flex flex-wrap items-center gap-2">
-          <span
-            className="inline-flex h-16 min-w-[168px] select-none items-center justify-center gap-1.5 rounded-md bg-gray-100 px-4 font-mono text-[32px] font-bold leading-none tracking-[0.08em] text-neutral-900"
-            aria-hidden="true"
-          >
-            {captcha
-              ? captcha.split("").map((character, index) => (
-                  <span key={`${character}-${index}`} className="inline-block">
-                    {character}
-                  </span>
-                ))
-              : "····"}
-          </span>
-          <input
-            id={captchaId}
-            name="captcha"
-            type="text"
-            inputMode="text"
-            autoComplete="off"
-            autoCapitalize="off"
-            autoCorrect="off"
-            spellCheck={false}
-            value={captchaAnswer}
-            onChange={(event) => {
-              setCaptchaAnswer(
-                event.target.value
-                  .replace(/[^a-zA-Z0-9]/g, "")
-                  .slice(0, CAPTCHA_LENGTH),
-              );
-              if (captchaError) setCaptchaError("");
-            }}
-            aria-invalid={Boolean(captchaError)}
-            aria-describedby={captchaError ? `${captchaId}-error` : undefined}
-            aria-label={
-              captcha
-                ? `Enter the code shown in the box: ${captcha.split("").join(" ")}`
-                : "Enter the code shown in the box"
-            }
-            placeholder="Enter the code"
-            required
-            disabled={!captcha}
-            className="h-16 w-full max-w-[210px] rounded-md border-0 bg-gray-100 px-3 text-lg text-neutral-900 outline-none placeholder:text-gray-500 focus:ring-2 focus:ring-primary/30 disabled:opacity-70"
-          />
-          <button
-            type="button"
-            onClick={() => {
-              setCaptcha(createCaptcha());
-              setCaptchaAnswer("");
-              setCaptchaError("");
-            }}
-            className="inline-flex size-10 items-center justify-center rounded-md text-neutral-600 transition-colors hover:bg-teal-100 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            aria-label="Get a new verification code"
-            title="Get a new code"
-          >
-            <RefreshCw className="size-4" aria-hidden="true" />
-          </button>
-        </div>
-        {captchaError ? (
-          <p
-            id={`${captchaId}-error`}
-            className="text-sm font-medium text-error-600"
-            role="alert"
-          >
-            {captchaError}
-          </p>
-        ) : null}
-      </div>
+      <CaptchaField ref={captchaRef} />
 
       <div className="mt-5 flex flex-col gap-4 tablet:flex-row tablet:items-center tablet:justify-between">
         <button

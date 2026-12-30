@@ -61,7 +61,7 @@ export function VisaHero({
             Please Select Country
           </span>
           <Select
-            value={selectedCountrySlug ?? undefined}
+            value={selectedCountrySlug ?? null}
             onValueChange={(value) => {
               if (value) onCountryChange(value);
             }}
